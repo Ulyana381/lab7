@@ -3,44 +3,477 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Мое приложение</title>
+    <title>Трекер привычек</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Для PWA -->
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="Мое приложение">
+    <meta name="apple-mobile-web-app-title" content="Трекер привычек">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            transition: background-color 0.3s;
+        }
+
+        .app {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            transition: background-color 0.3s;
+        }
+
+        /* Header */
+        .header {
+            background: #4a90e2;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .menu-btn, .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding-bottom: 70px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Content */
+        .content {
+            padding: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        /* Habits grid */
+        .habits-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .habit-item:last-child {
+            border-bottom: none;
+        }
+
+        .habit-info {
+            flex: 1;
+        }
+
+        .habit-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .habit-progress {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .habit-check {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #4a90e2;
+            border-radius: 50%;
+            background: white;
+            color: #4a90e2;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 15px;
+        }
+
+        .habit-check.checked {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .habit-check:active {
+            transform: scale(0.95);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4a90e2;
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        /* Week selector */
+        .week-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .week-nav-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: #4a90e2;
+            color: white;
+            font-size: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .week-nav-btn:active {
+            background: #357abd;
+        }
+
+        .week-nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .week-info {
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            flex: 1;
+        }
+
+        /* Date picker */
+        .date-picker {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* Settings */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Switch toggle */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4a90e2;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Install button */
+        .install-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .install-btn:active {
+            background: #357abd;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #ddd;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            transition: background-color 0.3s;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #999;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 8px 16px;
+        }
+
+        .nav-btn.active {
+            color: #4a90e2;
+        }
+
+        .nav-btn span:first-child {
+            font-size: 20px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Dark theme */
+        body.dark-mode {
+            background: #1a1a1a;
+        }
+
+        body.dark-mode .app {
+            background: #2d2d2d;
+        }
+
+        body.dark-mode .card {
+            background: #3d3d3d;
+            color: white;
+        }
+
+        body.dark-mode .card h2,
+        body.dark-mode .card h3 {
+            color: #eee;
+        }
+
+        body.dark-mode .habit-item {
+            border-bottom-color: #444;
+        }
+
+        body.dark-mode .habit-check {
+            background: #3d3d3d;
+            border-color: #4a90e2;
+        }
+
+        body.dark-mode .habit-check.checked {
+            background: #4a90e2;
+            color: white;
+        }
+
+        body.dark-mode .progress-bar {
+            background: #555;
+        }
+
+        body.dark-mode .date-picker {
+            background: #4d4d4d;
+            border-color: #555;
+            color: white;
+        }
+
+        body.dark-mode .stat-card {
+            background: #4d4d4d;
+        }
+
+        body.dark-mode .stat-label {
+            color: #aaa;
+        }
+
+        body.dark-mode .setting-item {
+            border-bottom-color: #444;
+        }
+
+        body.dark-mode .bottom-nav {
+            background: #2d2d2d;
+            border-top-color: #444;
+        }
+
+        body.dark-mode .week-nav-btn:disabled {
+            background: #444;
+        }
+    </style>
 </head>
 <body>
     <div class="app">
         <!-- Главный экран -->
         <div class="screen active" id="mainScreen">
             <div class="header">
-                <h1>Главная</h1>
+                <h1>Мои привычки</h1>
                 <button class="menu-btn" onclick="openMenu()">☰</button>
             </div>
             
             <div class="content">
-                <div class="card">
-                    <h2>Привет, пользователь!</h2>
+                <!-- Выбор недели -->
+                <div class="week-selector">
+                    <button class="week-nav-btn" onclick="changeWeek(-1)" id="prevWeekBtn">←</button>
+                    <div class="week-info" id="weekInfo">Текущая неделя</div>
+                    <button class="week-nav-btn" onclick="changeWeek(1)" id="nextWeekBtn">→</button>
                 </div>
-                
+
+                <!-- Прогресс за неделю -->
                 <div class="card">
-                    <h3>Счетчик</h3>
-                    <div class="counter">
-                        <button onclick="decrement()">-</button>
-                        <span id="counter">0</span>
-                        <button onclick="increment()">+</button>
+                    <h3>Прогресс за неделю</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="weeklyProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="completedCount">0</div>
+                            <div class="stat-label">Выполнено</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalCount">0</div>
+                            <div class="stat-label">Всего</div>
+                        </div>
                     </div>
                 </div>
-                
+
+                <!-- Привычки -->
                 <div class="card">
-                    <h3>Список задач</h3>
-                    <div class="todo-list">
-                        <input type="text" id="todoInput" placeholder="Новая задача...">
-                        <button onclick="addTodo()">Добавить</button>
-                    </div>
-                    <ul id="todoList"></ul>
+                    <h3>Привычки на сегодня</h3>
+                    <div class="habits-grid" id="habitsContainer"></div>
+                </div>
+
+                <!-- Выбор конкретного дня -->
+                <div class="card">
+                    <h3>Посмотреть другой день</h3>
+                    <input type="date" class="date-picker" id="datePicker" onchange="changeSelectedDate()">
                 </div>
             </div>
         </div>
@@ -62,13 +495,6 @@
                             <span class="slider"></span>
                         </label>
                     </div>
-                    <div class="setting-item">
-                        <span>Уведомления</span>
-                        <label class="switch">
-                            <input type="checkbox" checked>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
                 </div>
                 
                 <div class="card">
@@ -82,7 +508,7 @@
         <!-- Нижняя навигация -->
         <div class="bottom-nav">
             <button class="nav-btn active" onclick="showScreen('main')">
-                <span>🏠</span>
+                <span>📊</span>
                 <span>Главная</span>
             </button>
             <button class="nav-btn" onclick="showScreen('settings')">
@@ -92,6 +518,280 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+        // Данные привычек
+        const habits = [
+            { id: 1, name: 'Вода (8 стаканов)', icon: '💧' },
+            { id: 2, name: 'Сон (8 часов)', icon: '😴' },
+            { id: 3, name: 'Прогулка (30 мин)', icon: '🚶' },
+            { id: 4, name: 'Зарядка', icon: '🏋️' },
+            { id: 5, name: 'Чтение (20 мин)', icon: '📚' }
+        ];
+
+        // Хранение выполненных привычек
+        let habitData = {};
+
+        // Текущая дата и неделя
+        let currentDate = new Date();
+        let selectedDate = new Date();
+        let currentWeekStart = getWeekStart(new Date());
+
+        // Инициализация данных
+        function initData() {
+            // Загружаем сохраненные данные или создаем новые
+            const savedData = localStorage.getItem('habitData');
+            if (savedData) {
+                habitData = JSON.parse(savedData);
+            }
+            
+            // Инициализируем данные для последних 30 дней
+            const today = new Date();
+            for (let i = -30; i <= 0; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                const dateStr = formatDate(date);
+                if (!habitData[dateStr]) {
+                    habitData[dateStr] = {};
+                }
+            }
+            
+            saveData();
+            renderHabits();
+            updateStats();
+        }
+
+        // Форматирование даты
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            document.getElementById('prevWeekBtn').disabled = currentWeekStart <= new Date();
+        }
+
+        // Получить начало недели (понедельник)
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        // Получить дни недели
+        function getWeekDays(startDate) {
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(startDate);
+                day.setDate(startDate.getDate() + i);
+                days.push(day);
+            }
+            return days;
+        }
+
+        // Переключение недели
+        function changeWeek(direction) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+            updateWeekInfo();
+            renderHabits();
+            updateStats();
+            
+            // Блокируем кнопки если вышли за пределы
+            const today = new Date();
+            const nextWeekStart = getWeekStart(new Date(today.setDate(today.getDate() + 7)));
+            document.getElementById('prevWeekBtn').disabled = currentWeekStart > new Date();
+            document.getElementById('nextWeekBtn').disabled = currentWeekStart >= nextWeekStart;
+        }
+
+        // Обновить информацию о неделе
+        function updateWeekInfo() {
+    const weekEnd = new Date(currentWeekStart);
+    weekEnd.setDate(currentWeekStart.getDate() + 6);
+    
+    const startStr = currentWeekStart.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    const endStr = weekEnd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    
+    // ВАРИАНТ 2: Обычная конкатенация (тоже работает)
+    document.getElementById('weekInfo').textContent = startStr + ' - ' + endStr;
+}
+
+        // Переключение экранов
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            if (screenName === 'main') {
+                document.getElementById('mainScreen').classList.add('active');
+                document.querySelectorAll('.nav-btn').forEach((btn, index) => {
+                    if (index === 0) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                renderHabits();
+                updateStats();
+            } else {
+                document.getElementById('settingsScreen').classList.add('active');
+                document.querySelectorAll('.nav-btn').forEach((btn, index) => {
+                    if (index === 1) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+            }
+        }
+
+        function openMenu() {
+            alert('Меню разработчика\nВерсия: 1.0.0\nАвтор: Ваше имя');
+        }
+
+        function goBack() {
+            showScreen('main');
+        }
+
+        // Переключение выполнения привычки
+        function toggleHabit(habitId) {
+            const dateStr = formatDate(selectedDate);
+            
+            if (!habitData[dateStr]) {
+                habitData[dateStr] = {};
+            }
+            
+            if (habitData[dateStr][habitId]) {
+                delete habitData[dateStr][habitId];
+            } else {
+                habitData[dateStr][habitId] = true;
+            }
+            
+            saveData();
+            renderHabits();
+            updateStats();
+        }
+
+        // Проверка выполнена ли привычка
+        function isHabitCompleted(habitId, date) {
+            const dateStr = formatDate(date);
+            return habitData[dateStr] && habitData[dateStr][habitId];
+        }
+
+        // Рендер привычек
+        function renderHabits() {
+            const container = document.getElementById('habitsContainer');
+            const dateStr = formatDate(selectedDate);
+            
+            let html = '';
+            habits.forEach(habit => {
+                const completed = isHabitCompleted(habit.id, selectedDate);
+                html += `
+                    <div class="habit-item">
+                        <div class="habit-info">
+                            <span class="habit-name">${habit.icon} ${habit.name}</span>
+                        </div>
+                        <div class="habit-check ${completed ? 'checked' : ''}" 
+                             onclick="toggleHabit(${habit.id})">
+                            ✓
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Обновляем date picker
+            document.getElementById('datePicker').value = dateStr;
+        }
+
+        // Обновить статистику
+        function updateStats() {
+            const weekDays = getWeekDays(currentWeekStart);
+            let completed = 0;
+            let total = habits.length * 7;
+            
+            weekDays.forEach(day => {
+                const dateStr = formatDate(day);
+                if (habitData[dateStr]) {
+                    completed += Object.keys(habitData[dateStr]).length;
+                }
+            });
+            
+            const progress = (completed / total) * 100;
+            document.getElementById('datePicker').value = formatDate(new Date());
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+        }
+
+        // Изменить выбранную дату
+        function changeSelectedDate() {
+            const dateStr = document.getElementById('datePicker').value;
+            if (dateStr) {
+                selectedDate = new Date(dateStr + 'T12:00:00');
+                renderHabits();
+            }
+        }
+
+        // Сохранить данные
+        function saveData() {
+            localStorage.setItem('habitData', JSON.stringify(habitData));
+        }
+
+        // Темная тема
+        function toggleTheme() {
+            const isDarkMode = document.getElementById('darkMode').checked;
+            
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        // Загрузить тему
+        function loadTheme() {
+            const darkMode = localStorage.getItem('darkMode');
+            if (darkMode === 'enabled') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkMode').checked = true;
+            }
+        }
+
+        // PWA установка
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').style.display = 'block';
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Пользователь установил приложение');
+                    }
+                    deferredPrompt = null;
+                    document.getElementById('installBtn').style.display = 'none';
+                });
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('Приложение установлено');
+            document.getElementById('installBtn').style.display = 'none';
+        });
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initData();
+            loadTheme();
+            updateWeekInfo();
+            
+            // Скрываем кнопку установки, если PWA не поддерживается
+            if (!deferredPrompt) {
+                document.getElementById('installBtn').style.display = 'none';
+            }
+            
+            // Устанавливаем сегодняшнюю дату в date picker
+            document.getElementById('datePicker').value = formatDate(new Date());
+        });
+    </script>
 </body>
 </html>
