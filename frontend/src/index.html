@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мое приложение</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Для PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Мое приложение">
+</head>
+<body>
+    <div class="app">
+        <!-- Главный экран -->
+        <div class="screen active" id="mainScreen">
+            <div class="header">
+                <h1>Главная</h1>
+                <button class="menu-btn" onclick="openMenu()">☰</button>
+            </div>
+            
+            <div class="content">
+                <div class="card">
+                    <h2>Привет, пользователь!</h2>
+                </div>
+                
+                <div class="card">
+                    <h3>Счетчик</h3>
+                    <div class="counter">
+                        <button onclick="decrement()">-</button>
+                        <span id="counter">0</span>
+                        <button onclick="increment()">+</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Список задач</h3>
+                    <div class="todo-list">
+                        <input type="text" id="todoInput" placeholder="Новая задача...">
+                        <button onclick="addTodo()">Добавить</button>
+                    </div>
+                    <ul id="todoList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран настроек -->
+        <div class="screen" id="settingsScreen">
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">←</button>
+                <h1>Настройки</h1>
+            </div>
+            
+            <div class="content">
+                <div class="card">
+                    <h3>Настройки приложения</h3>
+                    <div class="setting-item">
+                        <span>Темная тема</span>
+                        <label class="switch">
+                            <input type="checkbox" id="darkMode" onchange="toggleTheme()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>Уведомления</span>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Информация</h3>
+                    <p>Версия: 1.0.0</p>
+                    <button class="install-btn" onclick="installPWA()" id="installBtn">Установить на рабочий стол</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Нижняя навигация -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" onclick="showScreen('main')">
+                <span>🏠</span>
+                <span>Главная</span>
+            </button>
+            <button class="nav-btn" onclick="showScreen('settings')">
+                <span>⚙️</span>
+                <span>Настройки</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
